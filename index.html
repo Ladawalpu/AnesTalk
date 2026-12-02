@@ -32,7 +32,7 @@ img{max-width:100%}
   --th:"IBM Plex Sans Thai Looped","Noto Sans Thai",Tahoma,sans-serif;
   /* ISO 26825 syringe-label colours, used as category markers */
   --c-greet:#7cb342; --c-id:#9aa7ad; --c-hx:#b48fd6; --c-npo:#e8907c; --c-ga:#f2d100;
-  --c-spinal:#8f9799; --c-block:#f08a00; --c-or:#e0434f; --c-pacu:#4fb3df;
+  --c-spinal:#8f9799; --c-block:#f08a00; --c-or:#e0434f; --c-pacu:#4fb3df; --c-consent:#1f9e8f;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0e1619; --surface:#16232a; --fg:#e6eef0; --muted:#98abb1; --line:#2a3a41;
@@ -80,6 +80,19 @@ main .wrap{padding-block:14px 40px;display:flex;flex-direction:column;gap:18px}
 .icon.star[aria-pressed="true"]{color:var(--star)}
 .icon.star[aria-pressed="true"] svg{fill:currentColor}
 .empty{color:var(--muted);text-align:center;padding:30px 0}
+.sub-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
+.sub-h h2{margin:0}
+.readall{border:1px solid var(--accent);background:var(--accent-soft);color:var(--fg);border-radius:8px;padding:5px 10px;font:600 12px var(--th);cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.readall:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.consent-note{font-size:12.5px;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;line-height:1.5}
+.script{justify-content:flex-start!important;gap:4px!important}
+.script h3{margin:0 0 6px;font:700 20px var(--th)}
+.sline{display:flex;flex-direction:column;gap:3px;padding:12px 12px;border-radius:10px;border:1px solid transparent;cursor:pointer;text-align:left;background:none;color:var(--fg);font:inherit;width:100%}
+.sline .e{font:700 clamp(18px,4.6vw,24px)/1.35 var(--en)}
+.sline .t{font-size:14px;color:var(--muted)}
+.sline .n{font-size:12px;color:var(--accent);font-weight:600}
+.sline.on{background:var(--accent-soft);border-color:var(--accent)}
+
 
 /* Patient view */
 .show{position:fixed;inset:0;z-index:20;background:var(--surface);display:flex;flex-direction:column;
@@ -129,6 +142,7 @@ const CATS=[
  {id:"id",th:"ยืนยันตัวตน",c:"var(--c-id)"},
  {id:"hx",th:"ซักประวัติ",c:"var(--c-hx)"},
  {id:"npo",th:"งดน้ำงดอาหาร",c:"var(--c-npo)"},
+ {id:"consent",th:"อธิบายก่อนเซ็นยินยอม",c:"var(--c-consent)"},
  {id:"ga",th:"ดมยาสลบ (GA)",c:"var(--c-ga)"},
  {id:"spinal",th:"บล็อกหลัง Spinal / Epidural",c:"var(--c-spinal)"},
  {id:"block",th:"บล็อกเส้นประสาท & Sedation",c:"var(--c-block)"},
@@ -257,9 +271,68 @@ const P=[
 ["pacu","ยังไม่ให้ดื่มน้ำนะคะ","Please don't drink anything yet."],
 ["pacu","จิบน้ำได้ทีละน้อยค่ะ","You can take small sips of water now."],
 ["pacu","อีกสักครู่จะส่งกลับหอผู้ป่วย","You'll go back to the ward soon."],
-["pacu","ญาติรออยู่ข้างนอกค่ะ","Your family is waiting outside."]
+["pacu","ญาติรออยู่ข้างนอกค่ะ","Your family is waiting outside."],
+["consent","ก่อนเซ็นใบยินยอม ดิฉันขออธิบายเรื่องการระงับความรู้สึกให้ฟังก่อนนะคะ","Before you sign the consent form, I'd like to explain your anesthesia to you.",null,null,"gen"],
+["consent","การระงับความรู้สึกมีหลายแบบ วิสัญญีแพทย์เลือกแบบที่เหมาะกับคุณและการผ่าตัดครั้งนี้","There are different types of anesthesia. The anesthesiologist has chosen the type that suits you and this operation.",null,null,"gen"],
+["consent","สำหรับการผ่าตัดครั้งนี้ วางแผนให้ ___","For this operation, we plan to give you ___.","เติม: a general anesthetic / a spinal anesthetic / an epidural / a nerve block / sedation",null,"gen"],
+["consent","ทุกวิธีมีทั้งประโยชน์และความเสี่ยง ผลข้างเคียงส่วนใหญ่ไม่รุนแรงและหายได้เอง","Every type of anesthesia has benefits and risks. Most side effects are mild and go away on their own.",null,null,"gen"],
+["consent","ความเสี่ยงจะสูงขึ้นถ้ามีโรคประจำตัว สูบบุหรี่ น้ำหนักเกิน หรือเป็นการผ่าตัดใหญ่/ฉุกเฉิน","Your risk is higher if you have medical conditions, smoke, are overweight, or need major or emergency surgery.",null,null,"gen"],
+["consent","เราจะเฝ้าระวังคุณอย่างใกล้ชิดตลอดเวลา และพร้อมแก้ไขปัญหาได้ทันที","We will monitor you closely the whole time and are ready to treat any problem straight away.",null,null,"gen"],
+["consent","ถ้ายาชาได้ผลไม่เพียงพอ อาจต้องเปลี่ยนเป็นการดมยาสลบ","If the numbing medicine does not work well enough, we may need to change to a general anesthetic.",null,null,"gen"],
+
+["consent","การดมยาสลบทำให้คุณหลับลึก ไม่รู้สึกตัว และไม่เจ็บตลอดการผ่าตัด","A general anesthetic puts you into a deep sleep, so you are unaware and feel no pain during the operation.",null,null,"ga"],
+["consent","หลังจากหลับแล้ว เราจะใส่ท่อหรืออุปกรณ์ช่วยหายใจ","After you are asleep, we will place a breathing tube or airway device.",null,null,"ga"],
+["consent","ผลข้างเคียงที่พบบ่อย คือ เจ็บคอ คลื่นไส้อาเจียน หนาวสั่น และง่วงซึม","Common side effects are a sore throat, nausea and vomiting, shivering and drowsiness.","พบบ่อย",null,"ga"],
+["consent","ผู้สูงอายุอาจสับสนหรือความจำไม่ดีชั่วคราวหลังผ่าตัด","Older people may be confused or forgetful for a while after surgery.",null,null,"ga"],
+["consent","ฟัน ริมฝีปาก หรือลิ้นอาจบาดเจ็บจากการใส่ท่อช่วยหายใจ พบประมาณ 1 ใน 4,500","Damage to the teeth, lips or tongue from the breathing tube happens in about 1 in 4,500 people.","ไม่บ่อย",null,"ga"],
+["consent","อาหารหรือน้ำย่อยอาจไหลเข้าปอดได้ จึงต้องงดน้ำงดอาหารก่อนผ่าตัด","Food or stomach fluid can go into the lungs. This is why you must not eat or drink before surgery.",null,null,"ga"],
+["consent","การแพ้ยารุนแรงพบได้ประมาณ 1 ใน 10,000","A serious allergic reaction happens in about 1 in 10,000 anesthetics.","พบน้อย",null,"ga"],
+["consent","การรู้สึกตัวระหว่างผ่าตัดพบได้น้อยมาก ประมาณ 1 ใน 20,000","Waking up during the operation is very rare, about 1 in 20,000.","พบน้อยมาก",null,"ga"],
+["consent","ผ่าตัดใหญ่หรือผ่าตัดหัวใจ อาจต้องใส่สายวัดความดันในหลอดเลือดแดงและสายน้ำเกลือที่คอ","For major or heart surgery, we may place a line in an artery and a drip in a large vein in your neck to monitor you closely.","ผ่าตัดใหญ่ / CVT",null,"ga"],
+["consent","หลังผ่าตัดอาจยังคาท่อช่วยหายใจไว้ และดูแลต่อในไอซียู","After the operation, you may stay on a breathing machine and be cared for in the ICU.","ผ่าตัดใหญ่ / CVT",null,"ga"],
+
+["consent","บล็อกหลัง คือการฉีดยาชาเข้าน้ำไขสันหลังที่หลังส่วนล่าง ทำให้ร่างกายช่วงล่างชา แต่คุณยังตื่นอยู่","A spinal anesthetic is an injection of numbing medicine into the fluid around the nerves in your lower back. The lower half of your body goes numb, but you stay awake.",null,null,"spinal"],
+["consent","ข้อดี คือ หายใจเองได้ ฟื้นตัวเร็ว คลื่นไส้น้อย และปวดแผลน้อยในช่วงแรก","The benefits are that you breathe on your own, recover quickly, feel less sick, and have less pain at first.",null,null,"spinal"],
+["consent","ความดันต่ำ คลื่นไส้ คัน และปัสสาวะไม่ออกชั่วคราว พบได้บ่อยและแก้ไขได้","Low blood pressure, nausea, itching and trouble passing urine are common and can be treated.","พบบ่อย",null,"spinal"],
+["consent","อาจปวดหลังบริเวณที่ฉีดได้ 2–3 วัน","Your back may be sore where the needle went in for a few days.",null,null,"spinal"],
+["consent","ปวดศีรษะหลังบล็อกหลัง พบประมาณ 1 ใน 100 ถึง 1 ใน 500 จะปวดมากขึ้นเวลานั่งหรือยืน ถ้ามีอาการให้แจ้งเรา","A headache after a spinal happens in about 1 in 100 to 1 in 500 people. It gets worse when you sit or stand. Please tell us if this happens.","ไม่บ่อย",null,"spinal"],
+["consent","เส้นประสาทเสียหายถาวรพบได้น้อยมาก ประมาณ 1 ใน 24,000 ถึง 1 ใน 54,000","Permanent nerve damage is very rare, about 1 in 24,000 to 1 in 54,000.","พบน้อยมาก",null,"spinal"],
+["consent","ถ้ากินยาละลายลิ่มเลือด ต้องหยุดยาตามเวลาที่กำหนด เพื่อป้องกันเลือดออกรอบไขสันหลัง","If you take blood thinners, they must be stopped at the right time before the procedure to prevent bleeding around the spine.",null,null,"spinal"],
+
+["consent","เราจะใส่สายเล็กๆ ไว้ที่หลัง เพื่อให้ยาชาและยาแก้ปวดต่อเนื่องระหว่างและหลังผ่าตัด","We will place a thin tube in your back to give numbing medicine and pain relief during and after surgery.",null,null,"epi"],
+["consent","มักใช้ร่วมกับการดมยาสลบ หรือใช้ลดปวดระหว่างคลอด","It is often used together with a general anesthetic, or for pain relief during labor.",null,null,"epi"],
+["consent","บางครั้งยาชาได้ผลไม่เต็มที่หรือชาข้างเดียว อาจต้องปรับสายหรือใส่ใหม่ พบประมาณ 1 ใน 8","Sometimes it does not work fully or numbs only one side, and the tube may need adjusting or replacing. This happens in about 1 in 8.","พบบ่อย",null,"epi"],
+["consent","อาจมีความดันต่ำ คัน ขาอ่อนแรง หรือปัสสาวะไม่ออกชั่วคราว","You may have low blood pressure, itching, weak legs or trouble passing urine for a while.",null,null,"epi"],
+["consent","ปวดศีรษะหลังใส่สาย พบประมาณ 1 ใน 100","A headache afterwards happens in about 1 in 100 people.","ไม่บ่อย",null,"epi"],
+["consent","การติดเชื้อหรือก้อนเลือดกดทับไขสันหลังพบได้น้อยมาก ถ้าขาอ่อนแรงมากขึ้นหรือปวดหลังมาก ให้แจ้งทันที","Infection or a blood clot pressing on the spinal cord is very rare. Tell us straight away if your legs become weaker or your back pain becomes severe.","พบน้อยมาก",null,"epi"],
+["consent","การถอดสายออกไม่เจ็บ","Taking the tube out does not hurt.",null,null,"epi"],
+
+["consent","การบล็อกเส้นประสาท คือการฉีดยาชารอบเส้นประสาท ทำให้แขนหรือขาข้างที่ผ่าตัดชา โดยใช้อัลตราซาวด์นำทาง","A nerve block is an injection of numbing medicine around the nerves, guided by ultrasound, to numb the arm or leg being operated on.",null,null,"block"],
+["consent","อาจทำร่วมกับการให้ยานอนหลับ หรือการดมยาสลบ","It may be combined with sedation or a general anesthetic.",null,null,"block"],
+["consent","ข้อดี คือ ปวดน้อยหลังผ่าตัด และใช้ยาแก้ปวดแรงๆ น้อยลง","The benefits are less pain after surgery and less need for strong painkillers.",null,null,"block"],
+["consent","อาการชาและอ่อนแรงอาจอยู่ได้ 6–24 ชั่วโมง","The numbness and weakness can last 6 to 24 hours.",null,null,"block"],
+["consent","บล็อกที่คอหรือไหล่ อาจทำให้เสียงแหบ หนังตาตก หรือหายใจไม่อิ่มชั่วคราว","A block in the neck or shoulder can cause a hoarse voice, a droopy eyelid or mild shortness of breath for a few hours.",null,null,"block"],
+["consent","หลังยาหมดฤทธิ์ อาจรู้สึกเป็นเหน็บหรือชาบางจุดชั่วคราว พบประมาณ 1 ใน 10 มักหายภายในไม่กี่สัปดาห์","After the block wears off, about 1 in 10 people have some tingling or numbness. This usually gets better within a few weeks.","พบบ่อย",null,"block"],
+["consent","เส้นประสาทเสียหายถาวรพบได้น้อย ประมาณ 1 ใน 2,000 ถึง 1 ใน 5,000","Permanent nerve damage is rare, about 1 in 2,000 to 1 in 5,000.","พบน้อย",null,"block"],
+
+["consent","การให้ยาระงับประสาท คือการให้ยาทางสายน้ำเกลือ ทำให้ง่วงและผ่อนคลาย ร่วมกับยาชาเฉพาะที่","Sedation means we give you medicine through your drip to make you sleepy and relaxed, together with a local anesthetic.",null,null,"sed"],
+["consent","คุณยังหายใจเองได้ อาจได้ยินเสียงหรือรู้สึกตัวบ้าง ซึ่งเป็นเรื่องปกติ","You will still breathe on your own. You may hear sounds or be partly aware, which is normal.",null,null,"sed"],
+["consent","ยาอาจทำให้หายใจช้าลงหรือความดันต่ำ เราจะให้ออกซิเจนและเฝ้าระวังตลอดเวลา","The medicine can slow your breathing or lower your blood pressure. We will give you oxygen and watch you the whole time.",null,null,"sed"],
+["consent","24 ชั่วโมงหลังได้ยา ห้ามขับรถ ทำงานกับเครื่องจักร หรือเซ็นเอกสารสำคัญ","For 24 hours afterwards, do not drive, use machinery or sign important documents.",null,null,"sed"],
+
+["consent","คุณเข้าใจที่ดิฉันอธิบายทั้งหมดไหมคะ","Do you understand everything I have explained?",null,null,"sign"],
+["consent","ช่วยเล่าให้ฟังด้วยคำพูดของคุณเองได้ไหมคะ ว่าเราจะทำอะไร","Can you tell me in your own words what we are going to do?","Teach-back",null,"sign"],
+["consent","มีคำถามเรื่องความเสี่ยงหรือทางเลือกอื่นไหมคะ","Do you have any questions about the risks or the other options?",null,null,"sign"],
+["consent","ถ้ายังกังวล คุณขอคุยกับวิสัญญีแพทย์ก่อนเซ็นได้","If you are still worried, you can talk to the anesthesiologist before you sign.",null,null,"sign"],
+["consent","คุณมีสิทธิ์ปฏิเสธ หรือเปลี่ยนใจได้","You have the right to say no or to change your mind.",null,null,"sign"],
+["consent","ถ้าเข้าใจและยินยอม กรุณาเซ็นชื่อตรงนี้ค่ะ","If you understand and agree, please sign here.",null,null,"sign"],
+["consent","กรุณาเขียนชื่อตัวบรรจง และวันที่ค่ะ","Please print your name and write today's date.",null,null,"sign"],
+["consent","ญาติหรือพยาน กรุณาเซ็นชื่อตรงนี้ค่ะ","Could your relative or a witness please sign here?",null,null,"sign"],
+["consent","ล่าม กรุณาเซ็นรับรองการแปลค่ะ","Could the interpreter please sign to confirm the translation?",null,null,"sign"]
 ];
 
+const SUBS={consent:[["gen","เริ่มอธิบาย"],["ga","ดมยาสลบ (GA)"],["spinal","บล็อกหลัง (Spinal)"],["epi","ใส่สายที่หลัง (Epidural)"],["block","บล็อกเส้นประสาท (Nerve block)"],["sed","ยาระงับประสาท (Sedation / MAC)"],["sign","ตรวจความเข้าใจ & ลงนาม"]]};
+const ICON_PLAY='<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>';
 const $=s=>document.querySelector(s);
 const catOf=id=>CATS.find(c=>c.id===id);
 let cat="greet", rate=0.9, favs=new Set();
@@ -306,9 +379,38 @@ function render(){
     items=items.filter(([p])=>favs.has(key(p)));
     html=items.length?`<div class="list">${items.map(([p,i])=>card(p,i)).join("")}</div>`:`<p class="empty">กดดาว ☆ ที่ประโยคที่ใช้บ่อย เพื่อเก็บไว้ที่นี่</p>`;
   }else{
-    html=`<div class="list">${items.filter(([p])=>p[0]===cat).map(([p,i])=>card(p,i)).join("")}</div>`;
+    const mine=items.filter(([p])=>p[0]===cat);
+    if(SUBS[cat]){
+      html=`<p class="consent-note">ใช้ประกอบการอธิบายพอสังเขปเท่านั้น ข้อความในใบยินยอมของโรงพยาบาลและคำอธิบายของวิสัญญีแพทย์เป็นหลัก ตัวเลขความเสี่ยงเป็นค่าโดยประมาณจาก Royal College of Anaesthetists (UK) กด ▶ อ่านทั้งชุด เพื่อแสดงหรือฟังต่อเนื่องให้ผู้ป่วย</p>`+
+        SUBS[cat].map(([s,label])=>{const its=mine.filter(([p])=>p[5]===s);return its.length?`<section class="group"><div class="sub-h"><h2><i style="background:var(--c-consent)"></i>${label}</h2><button class="readall" data-sub="${s}">${ICON_PLAY} อ่านทั้งชุด</button></div><div class="list">${its.map(([p,i])=>card(p,i)).join("")}</div></section>`:""}).join("");
+    }else html=`<div class="list">${mine.map(([p,i])=>card(p,i)).join("")}</div>`;
   }
   $("#out").innerHTML=html;
+}
+
+let reading=null;
+function stopReading(){reading=null;if("speechSynthesis"in window)speechSynthesis.cancel();document.querySelectorAll(".sline.on").forEach(x=>x.classList.remove("on"));const b=$("#playall");if(b)b.innerHTML=ICON_PLAY+" ฟังทั้งชุด"}
+function openScript(c,s){
+  const label=(SUBS[c].find(x=>x[0]===s)||[,""])[1];
+  const its=P.map((p,i)=>[p,i]).filter(([p])=>p[0]===c&&p[5]===s);
+  const sh=$("#show");sh.style.setProperty("--c","var(--c-consent)");
+  sh.innerHTML=`<div class="bar"><span class="tag"><i></i>อธิบายก่อนเซ็นยินยอม</span><button class="btn ghost" id="close">ปิด</button></div>
+   <div class="body script"><h3>${label}</h3>${its.map(([p,i],k)=>`<button class="sline" data-k="${k}"><span class="e" lang="en">${p[2]}</span><span class="t">${p[1]}</span>${p[3]?`<span class="n">${p[3]}</span>`:""}</button>`).join("")}</div>
+   <div class="foot"><button class="btn primary" id="playall">${ICON_PLAY} ฟังทั้งชุด</button></div>`;
+  sh.hidden=false;
+  const lines=[...sh.querySelectorAll(".sline")];
+  const mark=k=>{lines.forEach(x=>x.classList.toggle("on",+x.dataset.k===k));lines[k]?.scrollIntoView({block:"nearest",behavior:"smooth"})};
+  const playFrom=k=>{
+    if(!("speechSynthesis"in window)){toast("อุปกรณ์นี้ไม่รองรับการอ่านออกเสียง");return}
+    speechSynthesis.cancel();const token={};reading=token;$("#playall").textContent="■ หยุด";
+    const step=j=>{if(reading!==token)return;if(j>=its.length){stopReading();return}
+      mark(j);const u=new SpeechSynthesisUtterance(its[j][0][2].replace(/_{2,}/g,"…"));u.lang="en-US";u.rate=rate;if(voice)u.voice=voice;
+      u.onend=()=>setTimeout(()=>step(j+1),350);u.onerror=()=>{if(reading===token)stopReading()};speechSynthesis.speak(u)};
+    step(k)};
+  lines.forEach(l=>l.onclick=()=>playFrom(+l.dataset.k));
+  $("#playall").onclick=()=>{reading?stopReading():playFrom(0)};
+  $("#close").onclick=()=>{stopReading();sh.hidden=true};
+  $("#close").focus();
 }
 function openShow(i){
   const p=P[i],c=catOf(p[0]),s=$("#show");
@@ -327,6 +429,7 @@ function openShow(i){
 $("#cats").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;$("#q").value="";try{localStorage.setItem("anestalk-cat",cat)}catch(x){}render();window.scrollTo({top:0})});
 $("#q").addEventListener("input",render);
 $("#out").addEventListener("click",e=>{
+  const ra=e.target.closest(".readall");if(ra){openScript(cat,ra.dataset.sub);return}
   const sp=e.target.closest(".spk"),st=e.target.closest(".star"),cd=e.target.closest(".card");
   if(sp){e.stopPropagation();speak(P[sp.dataset.i][2]);return}
   if(st){e.stopPropagation();const k=key(P[st.dataset.i]);favs.has(k)?favs.delete(k):favs.add(k);saveFav();st.setAttribute("aria-pressed",favs.has(k));renderCats();if(cat==="fav"&&!$("#q").value)render();return}
